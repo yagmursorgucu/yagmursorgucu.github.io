@@ -11,11 +11,28 @@ const CONFIG = {
     // Work page - albums
    albums: [
     {
+        // Editorial (magazine) layout.
+        // Spread types: 'left' / 'right' = one picture with text beside it,
+        // 'pair' = two staggered pictures, 'full' = one large centred picture.
+        // Image numbers refer to files in the folder (1 = 001.jpg).
         name: 'Passerby',
         folder: 'albums/passerby',
         imageCount: 8,
         coverImage: '006',
-        coverExtension: 'jpg'
+        coverExtension: 'jpg',
+        layout: 'editorial',
+        intro: {
+            title: 'Passerby',
+            text: 'A short introduction to the series goes here. Two or three sentences about where and when the photographs were taken and what they are about.'
+        },
+        spreads: [
+            { type: 'left',  images: [1],    label: '01', title: 'Title one',   text: 'A small caption or a few lines of text that sit beside the picture.' },
+            { type: 'right', images: [2],    label: '02', title: 'Title two',   text: 'A small caption or a few lines of text that sit beside the picture.' },
+            { type: 'pair',  images: [3, 4], label: '03', title: 'Title three', text: 'A caption for the pair of pictures.' },
+            { type: 'full',  images: [5],    label: '04', title: 'Title four',  text: 'A caption for the large picture.' },
+            { type: 'left',  images: [6],    label: '05', title: 'Title five',  text: 'A small caption or a few lines of text that sit beside the picture.' },
+            { type: 'pair',  images: [7, 8], label: '06', title: 'Title six',   text: 'A caption for the pair of pictures.' }
+        ]
     },
     {
         name: 'Between Us',
@@ -40,6 +57,35 @@ function getColumnWidth() {
     if (window.innerWidth <= 800) return 0.5;   // 2 columns
     if (window.innerWidth <= 1200) return 0.333; // 3 columns
     return 0.25;                                  // 4 columns
+}
+
+// Small grid version of a homepage photo (made by make_thumbs.py).
+// Album photos, GIFs and photos not listed in image-sizes.js yet use the original file.
+function photoSrc(path) {
+    const listed = typeof IMAGE_SIZES !== 'undefined' && IMAGE_SIZES[path];
+    if (!listed || !path.startsWith('images/') || path.endsWith('.gif')) return path;
+    const slash = path.lastIndexOf('/');
+    return `${path.slice(0, slash)}/thumbs/${path.slice(slash + 1)}`;
+}
+
+// Create a lazy-loading photo that shows the thumbnail and opens the original.
+// Width/height let the page reserve space so only visible photos load.
+function createPhoto(path, alt) {
+    const img = document.createElement('img');
+    img.alt = alt;
+    img.loading = 'lazy';
+    img.decoding = 'async';
+
+    const size = typeof IMAGE_SIZES !== 'undefined' && IMAGE_SIZES[path];
+    if (size) {
+        img.width = size[0];
+        img.height = size[1];
+    }
+
+    img.src = photoSrc(path);
+    img.dataset.full = path;
+    img.addEventListener('click', () => openModal(path));
+    return img;
 }
 
 // Modal functions
@@ -88,12 +134,7 @@ function initGallery(gridSelector, masonry = true) {
         const fileName = String(i).padStart(3, '0');
         const item = document.createElement('div');
         item.className = 'grid-item';
-        const img = document.createElement('img');
-        img.alt = `Gallery Image ${fileName}`;
-        img.loading = 'lazy';
-        img.decoding = 'async';
-        img.src = `images/${fileName}.jpg`;
-        img.addEventListener('click', () => openModal(img.src));
+        const img = createPhoto(`images/${fileName}.jpg`, `Gallery Image ${fileName}`);
         item.appendChild(img);
         fragment.appendChild(item);
     }
@@ -130,6 +171,177 @@ function initGallery(gridSelector, masonry = true) {
     }
 }
 
+// Build a one-image-at-a-time carousel with prev/next arrows
+let activeCarousel = null;
+
+function createCarousel(images) {
+    const carousel = document.createElement('div');
+    carousel.className = 'carousel';
+
+    const viewport = document.createElement('div');
+    viewport.className = 'carousel-viewport';
+
+    const track = document.createElement('div');
+    track.className = 'carousel-track';
+
+    const count = images.length;
+
+    const addSlide = (img) => {
+        const slide = document.createElement('div');
+        slide.className = 'carousel-slide';
+        slide.appendChild(img);
+        track.appendChild(slide);
+    };
+
+    const cloneImage = (img) => {
+        const clone = img.cloneNode();
+        clone.addEventListener('click', () => openModal(clone.dataset.full));
+        return clone;
+    };
+
+    // Three copies of the set (clones, originals, clones) so the strip
+    // can keep going in either direction and loop seamlessly
+    images.forEach(img => { img.loading = 'eager'; });
+    images.forEach(img => addSlide(cloneImage(img)));
+    images.forEach(img => addSlide(img));
+    images.forEach(img => addSlide(cloneImage(img)));
+
+    viewport.appendChild(track);
+
+    const arrow = (direction, label, path) => {
+        const button = document.createElement('button');
+        button.className = `carousel-arrow carousel-arrow-${direction}`;
+        button.type = 'button';
+        button.setAttribute('aria-label', label);
+        button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
+        return button;
+    };
+
+    const prev = arrow('prev', 'Previous image', 'M15 5l-7 7 7 7');
+    const next = arrow('next', 'Next image', 'M9 5l7 7-7 7');
+
+    // Start on the first original (the middle copy)
+    let index = count;
+
+    // Same breakpoints as the galleries: 4 / 3 / 2 pictures visible
+    function getPerView() {
+        return Math.round(1 / getColumnWidth());
+    }
+
+    function setPosition(animate) {
+        track.style.transition = animate ? '' : 'none';
+        track.style.transform = `translateX(-${index * 100 / getPerView()}%)`;
+    }
+
+    // If we've drifted into a cloned copy, jump to the matching
+    // original without animating - it looks identical, so it's invisible
+    function normalize() {
+        if (index >= count && index < count * 2) return;
+        index = count + ((index - count) % count + count) % count;
+        setPosition(false);
+        track.offsetHeight; // apply the jump before the next animation
+    }
+
+    function step(direction) {
+        if (count <= getPerView()) return;
+        normalize();
+        index += direction;
+        setPosition(true);
+    }
+
+    function refresh() {
+        carousel.classList.toggle('carousel-static', count <= getPerView());
+        if (count <= getPerView()) index = count;
+        normalize();
+        setPosition(false);
+    }
+
+    track.addEventListener('transitionend', (e) => {
+        // Ignore image hover fades bubbling up from the slides
+        if (e.target === track) normalize();
+    });
+
+    prev.addEventListener('click', () => step(-1));
+    next.addEventListener('click', () => step(1));
+
+    // Swipe support on touch screens
+    let touchStartX = null;
+    viewport.addEventListener('touchstart', (e) => {
+        touchStartX = e.touches[0].clientX;
+    }, { passive: true });
+    viewport.addEventListener('touchend', (e) => {
+        if (touchStartX === null) return;
+        const deltaX = e.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(deltaX) > 40) step(deltaX < 0 ? 1 : -1);
+        touchStartX = null;
+    });
+
+    carousel.append(viewport, prev, next);
+    refresh();
+
+    activeCarousel = {
+        prev: () => step(-1),
+        next: () => step(1),
+        refresh
+    };
+
+    return carousel;
+}
+
+// Keyboard arrows move the carousel (unless the modal is open)
+document.addEventListener('keydown', (e) => {
+    if (!activeCarousel) return;
+    const modal = document.getElementById('modal');
+    if (modal && modal.classList.contains('active')) return;
+    if (e.key === 'ArrowLeft') activeCarousel.prev();
+    if (e.key === 'ArrowRight') activeCarousel.next();
+});
+
+// Build a magazine-style layout from an album's intro and spreads
+function createEditorial(album) {
+    const fragment = document.createDocumentFragment();
+
+    const el = (tag, className, text) => {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text) node.textContent = text;
+        return node;
+    };
+
+    if (album.intro) {
+        const header = el('div', 'editorial-header');
+        header.appendChild(el('h2', 'editorial-title', album.intro.title));
+        if (album.intro.text) {
+            header.appendChild(el('p', 'editorial-intro', album.intro.text));
+        }
+        fragment.appendChild(header);
+    }
+
+    (album.spreads || []).forEach(spread => {
+        const section = el('section', `editorial-spread editorial-${spread.type}`);
+
+        spread.images.forEach((number, i) => {
+            const fileName = String(number).padStart(3, '0');
+            const figure = el('figure', `editorial-figure editorial-figure-${i + 1}`);
+            const img = createPhoto(`${album.folder}/${fileName}.jpg`, `${album.name} - Image ${fileName}`);
+            figure.appendChild(img);
+            section.appendChild(figure);
+        });
+
+        if (spread.label || spread.title || spread.text) {
+            const text = el('div', 'editorial-text');
+            if (spread.label) text.appendChild(el('span', 'editorial-label', spread.label));
+            if (spread.title) text.appendChild(el('h3', 'editorial-heading', spread.title));
+            if (spread.text) text.appendChild(el('p', 'editorial-body', spread.text));
+            section.appendChild(text);
+        }
+
+        fragment.appendChild(section);
+    });
+
+    return fragment;
+}
+
 // Initialize work page with albums
 function initWorkPage() {
     const albumsView = document.getElementById('albumsView');
@@ -148,7 +360,7 @@ function initWorkPage() {
             const albumItem = document.createElement('div');
             albumItem.className = 'album-item';
             albumItem.innerHTML = `
-                <img src="${album.folder}/${album.coverImage}.${album.coverExtension || 'jpg'}" alt="${album.name}" class="album-thumbnail">
+                <img src="${photoSrc(`${album.folder}/${album.coverImage}.${album.coverExtension || 'jpg'}`)}" alt="${album.name}" class="album-thumbnail">
                 <div class="album-name">${album.name}</div>
             `;
             albumItem.addEventListener('click', () => displayAlbumImages(album));
@@ -184,15 +396,25 @@ function initWorkPage() {
         albumsView.style.display = 'none';
         imagesWrapper.style.display = 'block';
         imagesGrid.innerHTML = '';
-        imagesGrid.classList.toggle(
-            'between-us-grid',
-            album.name === 'Between Us'
-        );
-
+        activeCarousel = null;
         imagesGrid.classList.toggle(
             'moribund-grid',
             album.name === 'Moribund'
         );
+        imagesGrid.classList.toggle(
+            'editorial-grid',
+            album.layout === 'editorial'
+        );
+
+        if (album.layout === 'editorial') {
+            if (msnry) {
+                msnry.destroy();
+                msnry = null;
+            }
+            workPageMasonry.msnry = null;
+            imagesGrid.appendChild(createEditorial(album));
+            return;
+        }
 
         const fragment = document.createDocumentFragment();
             if (album.name === 'Moribund') {
@@ -207,6 +429,9 @@ function initWorkPage() {
                  fragment.appendChild(intro);
             }
             
+        const isMoribund = album.name === 'Moribund';
+        const carouselImages = [];
+
         for (let i = 1; i <= album.imageCount; i++) {
             const fileName = String(i).padStart(3, '0');
 
@@ -215,23 +440,30 @@ function initWorkPage() {
                 ? album.firstImageExtension
                 : 'jpg';
 
+            const img = createPhoto(
+                `${album.folder}/${fileName}.${extension}`,
+                `${album.name} - Image ${fileName}`
+            );
+
+            // Moribund: everything after the opening GIF goes into the carousel
+            if (isMoribund && i > 1) {
+                carouselImages.push(img);
+                continue;
+            }
+
             const item = document.createElement('div');
             item.className = 'grid-item';
 
-            if (i === 1 && album.name === 'Moribund') {
+            if (i === 1 && isMoribund) {
                 item.classList.add('opening-item');
             }
 
-            const img = document.createElement('img');
-            img.alt = `${album.name} - Image ${fileName}`;
-            img.loading = 'lazy';
-            img.decoding = 'async';
-            img.src = `${album.folder}/${fileName}.${extension}`;
-
-            img.addEventListener('click', () => openModal(img.src));
-
             item.appendChild(img);
             fragment.appendChild(item);
+        }
+
+        if (carouselImages.length) {
+            fragment.appendChild(createCarousel(carouselImages));
         }
 
         imagesGrid.appendChild(fragment);
@@ -299,9 +531,15 @@ window.addEventListener('resize', () => {
     }
 
     if (workPageMasonry.msnry) {
-        workPageMasonry.msnry.options.columnWidth = newColumnWidth;
+        workPageMasonry.msnry.options.gutter =
+            window.innerWidth <= 500 ? 12 :
+            window.innerWidth <= 800 ? 20 : 50;
         workPageMasonry.msnry.reloadItems();
         workPageMasonry.msnry.layout();
+    }
+
+    if (activeCarousel) {
+        activeCarousel.refresh();
     }
 
     if (workPageMasonry.msnryAlbums) {
