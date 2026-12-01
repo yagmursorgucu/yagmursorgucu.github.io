@@ -543,4 +543,93 @@ margin-bottom: 20px;
     }
 }
 
+/* MORIBUND - CSS GRID LAYOUT */
 
+#imagesGrid.moribund-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 50px;
+    width: 100%;
+}
+
+#imagesGrid.moribund-grid .grid-item {
+    width: 100%;
+    float: none;
+    margin: 0;
+    position: relative;
+}
+
+#imagesGrid.moribund-grid .grid-item img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+/* Opening GIF */
+#imagesGrid.moribund-grid .opening-item {
+    grid-column: 1 / -1;
+    width: 75%;
+    justify-self: center;
+}
+
+/* Tablet */
+@media (max-width: 1200px) {
+    #imagesGrid.moribund-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 30px;
+    }
+}
+
+/* Mobile */
+@media (max-width: 800px) {
+    #imagesGrid.moribund-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    #imagesGrid.moribund-grid .opening-item {
+        width: 85%;
+    }
+}
+
+@media (max-width: 500px) {
+    #imagesGrid.moribund-grid {
+        gap: 12px;
+    }
+
+    #imagesGrid.moribund-grid .opening-item {
+        width: 90%;
+    }
+}
+
+/* Moribund project introduction */
+
+#imagesGrid.moribund-grid .project-intro {
+    grid-column: 1 / -1;
+    width: 75%;
+    margin: 0 auto 20px;
+    color: #e8e8e8;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.7;
+}
+
+#imagesGrid.moribund-grid .project-intro p {
+    margin-bottom: 16px;
+}
+
+@media (max-width: 800px) {
+    #imagesGrid.moribund-grid .project-intro {
+        width: 85%;
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 500px) {
+    #imagesGrid.moribund-grid .project-intro {
+        width: 90%;
+        font-size: 13px;
+        line-height: 1.65;
+    }
+}

@@ -9,11 +9,30 @@ const CONFIG = {
         totalImages: 26
     },
     // Work page - albums
-    albums: [
-        { name: 'Passerby', folder: 'albums/passerby', imageCount: 8, coverImage: '006' },
-        { name: 'Between Us', folder: 'albums/between', imageCount: 21, coverImage: '013' },
-        { name: 'Moribund', folder: 'albums/moribund', imageCount: 3, coverImage: '001' }
-    ]
+   albums: [
+    {
+        name: 'Passerby',
+        folder: 'albums/passerby',
+        imageCount: 8,
+        coverImage: '006',
+        coverExtension: 'jpg'
+    },
+    {
+        name: 'Between Us',
+        folder: 'albums/between',
+        imageCount: 21,
+        coverImage: '013',
+        coverExtension: 'jpg'
+    },
+    {
+        name: 'Moribund',
+        folder: 'albums/moribund',
+        imageCount: 7,
+        coverImage: '006',
+        coverExtension: 'jpg',
+        firstImageExtension: 'gif'
+    }
+]
 };
 
 // Get column width based on viewport
@@ -129,7 +148,7 @@ function initWorkPage() {
             const albumItem = document.createElement('div');
             albumItem.className = 'album-item';
             albumItem.innerHTML = `
-                <img src="${album.folder}/${album.coverImage}.jpg" alt="${album.name}" class="album-thumbnail">
+                <img src="${album.folder}/${album.coverImage}.${album.coverExtension || 'jpg'}" alt="${album.name}" class="album-thumbnail">
                 <div class="album-name">${album.name}</div>
             `;
             albumItem.addEventListener('click', () => displayAlbumImages(album));
@@ -169,18 +188,48 @@ function initWorkPage() {
             'between-us-grid',
             album.name === 'Between Us'
         );
-        const fragment = document.createDocumentFragment();
 
-        for (let i = album.imageCount; i >= 1; i--) {
+        imagesGrid.classList.toggle(
+            'moribund-grid',
+            album.name === 'Moribund'
+        );
+
+        const fragment = document.createDocumentFragment();
+            if (album.name === 'Moribund') {
+                const intro = document.createElement('div');
+                intro.className = 'project-intro';
+
+                intro.innerHTML = `
+                    <p>As of 2022 in Turkey, nearly 70 natural lakes larger than the whole surface of the Marmara Sea have dried up. All the remaining lake areas are battling with loss of natural texture, biodiversity and are under a massive threat imposed mainly by wrong agricultural practices and pollution.</p>
+                    <p>Focusing on this major environmental problem, the project “Moribund" covers stories of 3 different lakes facing drought in the Central Anatolian region of Turkey: Eber, Akşehir and Seyfe. Told through multimedia web stories combining photography, written text and audio clips, Moribund takes the viewer on a journey through the plainlands of Anatolia as they witness this ongoing silent destruction and reconsider their place within nature.</p>
+                `;
+
+                 fragment.appendChild(intro);
+            }
+            
+        for (let i = 1; i <= album.imageCount; i++) {
             const fileName = String(i).padStart(3, '0');
+
+            const extension =
+                (i === 1 && album.firstImageExtension)
+                ? album.firstImageExtension
+                : 'jpg';
+
             const item = document.createElement('div');
             item.className = 'grid-item';
+
+            if (i === 1 && album.name === 'Moribund') {
+                item.classList.add('opening-item');
+            }
+
             const img = document.createElement('img');
             img.alt = `${album.name} - Image ${fileName}`;
             img.loading = 'lazy';
             img.decoding = 'async';
-            img.src = `${album.folder}/${fileName}.jpg`;
+            img.src = `${album.folder}/${fileName}.${extension}`;
+
             img.addEventListener('click', () => openModal(img.src));
+
             item.appendChild(img);
             fragment.appendChild(item);
         }
@@ -190,34 +239,37 @@ function initWorkPage() {
         
         if (msnry) {
             msnry.destroy();
+            msnry = null;
         }
 
-        const isBetweenUs = album.name === 'Between Us';
+        if (album.name !== 'Moribund') {
 
-        msnry = new Masonry(imagesGrid, {
-            itemSelector: '.grid-item',
-            columnWidth: '.grid-item',
-            gutter: window.innerWidth <= 500 ? 12 :
-                    window.innerWidth <= 800 ? 20 : 50,
-            percentPosition: false,
-            transitionDuration: '0.2s'
-        });
-        
-        workPageMasonry.msnry = msnry;
+            msnry = new Masonry(imagesGrid, {
+                itemSelector: '.grid-item',
+                columnWidth: '.grid-item',
+                gutter: window.innerWidth <= 500 ? 12 :
+                        window.innerWidth <= 800 ? 20 : 50,
+                percentPosition: false,
+                transitionDuration: '0.2s'
+            });
 
-        const imgLoad = imagesLoaded(imagesGrid);
-        imgLoad.on('progress', function (instance, image) {
-            setTimeout(() => {
+            workPageMasonry.msnry = msnry;
+
+            const imgLoad = imagesLoaded(imagesGrid);
+
+            imgLoad.on('progress', function () {
                 msnry.reloadItems();
                 msnry.layout();
-            }, 100);
-        });
-        imgLoad.on('always', function () {
-            setTimeout(() => {
+            });
+
+            imgLoad.on('always', function () {
                 msnry.reloadItems();
                 msnry.layout();
-            }, 100);
-        });
+            });
+
+        } else {
+            workPageMasonry.msnry = null;
+        }
     }
 
     displayAlbums();
