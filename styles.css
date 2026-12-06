@@ -258,11 +258,13 @@ main h1 {
     margin-right: 0;
 }
 
+/* Album covers: all the same shape */
 .album-thumbnail {
     display: block;
     width: 100%;
     height: auto;
-    margin-bottom: 15px;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
     transition: opacity 0.2s;
 }
 
@@ -270,13 +272,34 @@ main h1 {
     opacity: 0.8;
 }
 
+/* Caption line under each cover: name left, year right */
+.album-caption {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top: 1px solid #333;
+    transition: border-color 0.2s;
+}
+
+.album-item:hover .album-caption {
+    border-color: #e8e8e8;
+}
+
 .album-name {
-    margin-top: 10px;
     font-size: 13px;
-    font-weight: 400;
-    text-align: center;
+    font-weight: 500;
     color: #ffffff;
     letter-spacing: 0.5px;
+}
+
+.album-year {
+    font-size: 11px;
+    color: #8a8a8a;
+    letter-spacing: 1px;
+    white-space: nowrap;
 }
 
 /* Modal */
@@ -332,6 +355,75 @@ main h1 {
 
 .modal-close:hover {
     opacity: 0.7;
+}
+
+/* Prev / next arrows in the full-size view (only for photo sets) */
+.modal-arrow {
+    display: none;
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 1001;
+    width: 64px;
+    height: 96px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: #ffffff;
+    opacity: 0.75;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.2s;
+}
+
+.modal.has-nav .modal-arrow {
+    display: flex;
+}
+
+.modal-arrow-prev {
+    left: 20px;
+}
+
+.modal-arrow-next {
+    right: 20px;
+}
+
+.modal-arrow:hover,
+.modal-arrow:focus-visible {
+    opacity: 1;
+    outline: none;
+}
+
+.modal-arrow svg {
+    width: 48px;
+    height: 48px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.7));
+}
+
+@media (max-width: 800px) {
+    .modal-arrow {
+        width: 44px;
+        height: 72px;
+    }
+
+    .modal-arrow-prev {
+        left: 4px;
+    }
+
+    .modal-arrow-next {
+        right: 4px;
+    }
+
+    .modal-arrow svg {
+        width: 32px;
+        height: 32px;
+    }
 }
 
 /* Tablet */
@@ -976,5 +1068,563 @@ margin-bottom: 20px;
 
     .editorial-spread {
         margin-bottom: 60px;
+    }
+}
+
+/* Editorial: full-width opening picture above the title */
+.editorial-hero {
+    margin-bottom: 60px;
+}
+
+.editorial-hero img {
+    display: block;
+    width: 100%;
+    height: auto;
+    cursor: pointer;
+}
+
+/* Big picture left, small picture set lower on the right */
+.editorial-offset .editorial-figure-1 {
+    grid-column: 1 / 9;
+    grid-row: 1;
+}
+
+.editorial-offset .editorial-figure-2 {
+    grid-column: 10 / 13;
+    grid-row: 1;
+    align-self: end;
+    margin-bottom: -90px;
+}
+
+.editorial-offset .editorial-text {
+    grid-column: 1 / 5;
+    grid-row: 2;
+}
+
+/* Small picture upper left, big picture right */
+.editorial-offset-reverse {
+    align-items: start;
+}
+
+.editorial-offset-reverse .editorial-figure-1 {
+    grid-column: 1 / 4;
+    grid-row: 1;
+    margin-top: -40px;
+}
+
+.editorial-offset-reverse .editorial-figure-2 {
+    grid-column: 5 / 13;
+    grid-row: 1;
+}
+
+.editorial-offset-reverse .editorial-text {
+    grid-column: 9 / 13;
+    grid-row: 2;
+    justify-self: end;
+    text-align: right;
+}
+
+.editorial-offset-reverse .editorial-label {
+    margin-left: auto;
+}
+
+/* Two equal pictures, centred side by side */
+.editorial-duo {
+    align-items: start;
+}
+
+.editorial-duo .editorial-figure-1 {
+    grid-column: 3 / 7;
+    grid-row: 1;
+}
+
+.editorial-duo .editorial-figure-2 {
+    grid-column: 7 / 11;
+    grid-row: 1;
+}
+
+.editorial-duo .editorial-text {
+    grid-column: 3 / 7;
+    grid-row: 2;
+}
+
+/* Full-width picture */
+.editorial-wide .editorial-figure {
+    grid-column: 1 / 13;
+}
+
+.editorial-wide .editorial-text {
+    grid-column: 1 / 5;
+    grid-row: 2;
+}
+
+/* "Next project" link at the end of the page */
+.editorial-next {
+    display: block;
+    margin: 0 auto;
+    padding: 10px 0;
+    border: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+    background: transparent;
+    color: #bdbdbd;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: color 0.2s, border-color 0.2s;
+}
+
+.editorial-next:hover {
+    color: #ffffff;
+    border-color: #ffffff;
+}
+
+@media (max-width: 1200px) {
+    .editorial-duo .editorial-figure-1 {
+        grid-column: 2 / 7;
+    }
+
+    .editorial-duo .editorial-figure-2 {
+        grid-column: 7 / 12;
+    }
+}
+
+/* Mobile: stack, small pictures lean to their side, pairs stay side by side */
+@media (max-width: 800px) {
+    .editorial-hero {
+        margin-bottom: 40px;
+    }
+
+    .editorial-offset .editorial-figure,
+    .editorial-offset .editorial-text,
+    .editorial-offset-reverse .editorial-figure,
+    .editorial-offset-reverse .editorial-text,
+    .editorial-wide .editorial-figure,
+    .editorial-wide .editorial-text {
+        grid-column: 1;
+        grid-row: auto;
+        margin: 0;
+    }
+
+    .editorial-offset .editorial-figure-2 {
+        width: 55%;
+        justify-self: end;
+    }
+
+    .editorial-offset-reverse .editorial-figure-1 {
+        width: 55%;
+        justify-self: start;
+    }
+
+    .editorial-offset-reverse .editorial-text {
+        order: 1;
+    }
+
+    .editorial-duo {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 12px;
+    }
+
+    .editorial-duo .editorial-figure-1 {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .editorial-duo .editorial-figure-2 {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .editorial-duo .editorial-text {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+}
+
+/* Editorial: small details line under the title (place, years...) */
+.editorial-details {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #8a8a8a;
+    margin: -12px 0 24px;
+}
+
+/* ==========================================================
+   ZINE THEME (album theme: 'zine')
+   Paper spreads with a centre fold, taped-in prints,
+   typewriter text. Works with 'pair' spreads.
+   ========================================================== */
+
+.zine-grid {
+    --zine-paper: #ebe6da;
+    --zine-ink: #1a1a1a;
+    --zine-grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.09'/></svg>");
+    counter-reset: zine-page;
+}
+
+/* Cover */
+.zine-grid .editorial-header {
+    max-width: 1100px;
+    margin: 0 auto 80px;
+    padding: 70px 60px 60px;
+    text-align: left;
+    background: var(--zine-grain), var(--zine-paper);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+.zine-grid .editorial-title {
+    font-size: 96px;
+    line-height: 0.9;
+    letter-spacing: 0;
+    color: var(--zine-ink);
+    margin-bottom: 30px;
+    transform: rotate(-2deg);
+    transform-origin: left;
+}
+
+.zine-grid .editorial-details {
+    display: inline-block;
+    margin: 0 0 30px;
+    padding: 4px 10px;
+    background: var(--zine-ink);
+    color: var(--zine-paper);
+    font-family: 'Special Elite', 'Courier New', monospace;
+    font-size: 12px;
+    letter-spacing: 1px;
+    transform: rotate(1deg);
+}
+
+.zine-grid .editorial-intro {
+    max-width: 520px;
+    font-family: 'Special Elite', 'Courier New', monospace;
+    font-size: 14px;
+    line-height: 1.7;
+    color: #333;
+}
+
+/* Each pair = one open spread: two pages with a fold in the middle */
+.zine-grid .editorial-spread {
+    max-width: 1100px;
+    margin: 0 auto 80px;
+    padding: 50px 40px 40px;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 0;
+    row-gap: 0;
+    align-items: start;
+    background:
+        var(--zine-grain),
+        linear-gradient(to right,
+            transparent 47%,
+            rgba(0, 0, 0, 0.07) 49.6%,
+            rgba(0, 0, 0, 0.22) 50%,
+            rgba(0, 0, 0, 0.07) 50.4%,
+            transparent 53%),
+        var(--zine-paper);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+/* Prints: white border, shadow, a piece of tape, slight tilt */
+.zine-grid .editorial-figure {
+    position: relative;
+    margin: 0;
+}
+
+.zine-grid .editorial-figure img {
+    border: 7px solid #fbfaf6;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+}
+
+.zine-grid .editorial-figure img:hover {
+    opacity: 1;
+}
+
+.zine-grid .editorial-figure::before {
+    content: '';
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    width: 90px;
+    height: 24px;
+    transform: translateX(-50%) rotate(-4deg);
+    background: rgba(250, 247, 235, 0.6);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* Typewriter page numbers under each print */
+.zine-grid .editorial-figure::after {
+    counter-increment: zine-page;
+    content: counter(zine-page, decimal-leading-zero);
+    display: block;
+    margin-top: 10px;
+    font-family: 'Special Elite', 'Courier New', monospace;
+    font-size: 12px;
+    color: #555;
+}
+
+/* Left page: bigger print, tilted left */
+.zine-grid .editorial-pair .editorial-figure-1 {
+    grid-column: 1;
+    grid-row: 1;
+    width: 84%;
+    justify-self: center;
+    margin-top: 10px;
+    transform: rotate(-1.5deg);
+}
+
+/* Right page: smaller print, lower, overlapping the fold a little */
+.zine-grid .editorial-pair .editorial-figure-2 {
+    grid-column: 2;
+    grid-row: 1;
+    width: 66%;
+    justify-self: start;
+    margin: 140px 0 0 -30px;
+    transform: rotate(1.2deg);
+    z-index: 2;
+}
+
+.zine-grid .editorial-pair .editorial-figure-2::after {
+    text-align: right;
+}
+
+/* Every other spread flips: small print high on the left, big one on the right */
+.zine-grid .editorial-pair:nth-of-type(even) .editorial-figure-1 {
+    width: 62%;
+    justify-self: end;
+    margin: 0 -30px 0 0;
+    transform: rotate(2deg);
+    z-index: 2;
+}
+
+.zine-grid .editorial-pair:nth-of-type(even) .editorial-figure-2 {
+    width: 84%;
+    justify-self: center;
+    margin: 90px 0 0;
+    transform: rotate(-1deg);
+}
+
+.zine-grid .editorial-pair:nth-of-type(even) .editorial-figure-2::after {
+    text-align: left;
+}
+
+/* Tablet */
+@media (max-width: 1200px) {
+    .zine-grid .editorial-title {
+        font-size: 72px;
+    }
+
+    .zine-grid .editorial-spread {
+        padding: 40px 24px 30px;
+    }
+}
+
+/* Mobile: one page at a time, prints alternate sides */
+@media (max-width: 800px) {
+    .zine-grid .editorial-header {
+        padding: 40px 24px;
+        margin-bottom: 40px;
+    }
+
+    .zine-grid .editorial-title {
+        font-size: 52px;
+    }
+
+    .zine-grid .editorial-spread {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 30px;
+        padding: 30px 20px;
+        margin-bottom: 40px;
+        background: var(--zine-grain), var(--zine-paper);
+    }
+
+    .zine-grid .editorial-pair .editorial-figure-1,
+    .zine-grid .editorial-pair .editorial-figure-2,
+    .zine-grid .editorial-pair:nth-of-type(even) .editorial-figure-1,
+    .zine-grid .editorial-pair:nth-of-type(even) .editorial-figure-2 {
+        grid-column: 1;
+        grid-row: auto;
+        width: 82%;
+        margin: 0;
+    }
+
+    .zine-grid .editorial-pair .editorial-figure-1,
+    .zine-grid .editorial-pair:nth-of-type(even) .editorial-figure-1 {
+        justify-self: start;
+    }
+
+    .zine-grid .editorial-pair .editorial-figure-2,
+    .zine-grid .editorial-pair:nth-of-type(even) .editorial-figure-2 {
+        justify-self: end;
+    }
+}
+
+@media (max-width: 500px) {
+    .zine-grid .editorial-title {
+        font-size: 40px;
+    }
+
+    .zine-grid .editorial-figure img {
+        border-width: 5px;
+    }
+}
+
+/* ==========================================================
+   ZINE TIMELINE (album option timeline: true)
+   A line down the middle, one paper page per picture,
+   alternating left and right. Use 'page' spreads.
+   ========================================================== */
+
+.timeline-grid .editorial-spread.editorial-page {
+    position: relative;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 0 60px;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 0;
+    row-gap: 0;
+    align-items: start;
+    box-shadow: none;
+    /* short connector from the line to the page */
+    background: linear-gradient(#e8e8e8, #e8e8e8) no-repeat;
+    background-size: 50px 1px;
+    background-position: calc(50% - 25px) 47px;
+}
+
+/* Pages slide up next to the previous one on the other side */
+.timeline-grid .editorial-page + .editorial-page {
+    margin-top: -140px;
+}
+
+/* The line */
+.timeline-grid .editorial-page::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 2px;
+    margin-left: -1px;
+    background: #e8e8e8;
+}
+
+/* A dot on the line for each page */
+.timeline-grid .editorial-page::after {
+    content: '';
+    position: absolute;
+    top: 40px;
+    left: 50%;
+    width: 14px;
+    height: 14px;
+    margin-left: -7px;
+    border-radius: 50%;
+    background: #151515;
+    border: 2px solid #e8e8e8;
+    z-index: 1;
+}
+
+/* The paper page holding the print */
+.timeline-grid .editorial-page .editorial-figure {
+    grid-row: 1;
+    width: 80%;
+    padding: 22px 22px 14px;
+    background: var(--zine-grain), var(--zine-paper);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+.timeline-grid .editorial-page .editorial-figure.is-portrait {
+    width: 52%;
+}
+
+/* Odd pages: left of the line */
+.timeline-grid .editorial-page:nth-of-type(odd) .editorial-figure {
+    grid-column: 1;
+    justify-self: end;
+    margin-right: 50px;
+    transform: rotate(-1.2deg);
+}
+
+/* Even pages: right of the line */
+.timeline-grid .editorial-page:nth-of-type(even) {
+    background-position: calc(50% + 25px) 47px;
+}
+
+.timeline-grid .editorial-page:nth-of-type(even) .editorial-figure {
+    grid-column: 2;
+    justify-self: start;
+    margin-left: 50px;
+    transform: rotate(1.2deg);
+}
+
+/* Mobile: line on the left, all pages to its right */
+@media (max-width: 800px) {
+    .timeline-grid .editorial-spread.editorial-page,
+    .timeline-grid .editorial-spread.editorial-page:nth-of-type(even) {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 0 0 40px;
+        background: linear-gradient(#e8e8e8, #e8e8e8) no-repeat;
+        background-size: 30px 1px;
+        background-position: 13px 37px;
+    }
+
+    .timeline-grid .editorial-page + .editorial-page {
+        margin-top: 0;
+    }
+
+    .timeline-grid .editorial-page::before {
+        left: 13px;
+    }
+
+    .timeline-grid .editorial-page::after {
+        top: 30px;
+        left: 13px;
+    }
+
+    .timeline-grid .editorial-page:nth-of-type(odd) .editorial-figure,
+    .timeline-grid .editorial-page:nth-of-type(even) .editorial-figure {
+        grid-column: 1;
+        justify-self: start;
+        width: calc(100% - 50px);
+        margin: 0 0 0 46px;
+        padding: 14px 14px 10px;
+    }
+
+    .timeline-grid .editorial-page .editorial-figure.is-portrait {
+        width: 70%;
+    }
+}
+
+/* Work page album list: plain CSS grid, 4 / 3 / 2 columns
+   (overrides the older float-based .album-item widths and margins) */
+#albumsView {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 50px;
+    align-items: start;
+}
+
+#albumsView .album-item {
+    width: auto;
+    float: none;
+    margin: 0;
+}
+
+@media (max-width: 1200px) {
+    #albumsView {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 800px) {
+    #albumsView {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 30px 20px;
+    }
+}
+
+@media (max-width: 500px) {
+    #albumsView {
+        gap: 24px 12px;
     }
 }

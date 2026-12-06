@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yağmur Sorgucu</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+
+    <!-- Homepage preview: one photo at a time, smaller than the screen,
+         slowly crossfading to the next on its own, with an endless preview row -->
+    <style>
+        body {
+            min-height: 100vh;
+            min-height: 100svh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .single {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 50px 40px;
+        }
+
+        /* Fixed frame; each photo is fitted inside it, so photos of
+           different shapes can fade into each other smoothly */
+        .single-stage {
+            position: relative;
+            width: min(1100px, 100%);
+            height: calc(100svh - 330px);
+            min-height: 280px;
+            cursor: zoom-in;
+        }
+
+        .single-stage img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            opacity: 0;
+            transition: opacity 1.6s ease;
+            user-select: none;
+            -webkit-user-drag: none;
+        }
+
+        .single-stage img.visible {
+            opacity: 1;
+        }
+
+        /* Endless preview row: the current photo always sits in the middle,
+           the row glides along and fades out at both ends */
+        .single-thumbs {
+            width: min(1100px, 100%);
+            margin-top: 30px;
+            overflow: hidden;
+            -webkit-mask-image: linear-gradient(to right, transparent, #000 18%, #000 82%, transparent);
+            mask-image: linear-gradient(to right, transparent, #000 18%, #000 82%, transparent);
+        }
+
+        .single-thumbs-track {
+            display: flex;
+            gap: 8px;
+            width: max-content;
+            transition: transform 0.9s ease;
+        }
+
+        .single-thumbs button {
+            flex: 0 0 auto;
+            padding: 0 0 6px;
+            border: none;
+            border-bottom: 1px solid transparent;
+            background: none;
+            cursor: pointer;
+            opacity: 0.3;
+            transition: opacity 0.6s, border-color 0.6s;
+        }
+
+        .single-thumbs button:hover,
+        .single-thumbs button:focus-visible {
+            opacity: 0.7;
+            outline: none;
+        }
+
+        .single-thumbs button.current {
+            opacity: 1;
+            border-bottom-color: #e8e8e8;
+        }
+
+        .single-thumbs img {
+            display: block;
+            height: 64px;
+            width: auto;
+        }
+
+        @media (max-width: 800px) {
+            .single {
+                padding: 20px 16px 40px;
+            }
+
+            .single-stage {
+                height: calc(100svh - 260px);
+            }
+
+            .single-thumbs {
+                margin-top: 20px;
+            }
+
+            .single-thumbs-track {
+                gap: 6px;
+            }
+
+            .single-thumbs img {
+                height: 48px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">
+            <a href="index.html">
+                <span>YAĞMUR</span>
+                <span>SORGUCU</span>
+            </a>
+        </div>
+        <nav>
+            <a href="work.html">Work</a>
+            <a href="about.html">About</a>
+        </nav>
+    </header>
+
+    <main class="single">
+        <div class="single-stage" id="stage">
+            <img alt="">
+            <img alt="">
+        </div>
+        <div class="single-thumbs" id="thumbs">
+            <div class="single-thumbs-track" id="thumbsTrack"></div>
+        </div>
+    </main>
+
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <button class="modal-close" id="modalClose">&times;</button>
+            <img id="modalImage" src="" alt="">
+        </div>
+    </div>
+
+    <script src="image-sizes.js"></script>
+    <script src="script.js"></script>
+    <script>
+        const SECONDS_PER_PHOTO = 5;
+
+        // Same photos as the homepage, newest first
+        const photos = [];
+        for (let i = CONFIG.gallery.totalImages; i >= 1; i--) {
+            photos.push(`images/${String(i).padStart(3, '0')}.jpg`);
+        }
+        const count = photos.length;
+
+        const stage = document.getElementById('stage');
+        const layers = stage.querySelectorAll('img');
+        const modal = document.getElementById('modal');
+        let front = 0;      // which of the two layers is showing
+        let index = 0;      // which photo is showing
+        let timer = null;
+        let changing = false;
+
+        // ---------- Endless preview row ----------
+        // Three copies of the previews in a row; we stay on the middle copy and
+        // quietly jump back to it after gliding into a neighbouring copy.
+        const thumbsBox = document.getElementById('thumbs');
+        const track = document.getElementById('thumbsTrack');
+        const thumbs = [];
+        let pos = count;    // position in the row (middle copy = count .. 2*count-1)
+
+        for (let copy = 0; copy < 3; copy++) {
+            photos.forEach((path, i) => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.setAttribute('aria-label', `Show photograph ${i + 1}`);
+                if (copy !== 1) button.tabIndex = -1;
+
+                const img = document.createElement('img');
+                img.alt = '';
+                img.decoding = 'async';
+                const size = typeof IMAGE_SIZES !== 'undefined' && IMAGE_SIZES[path];
+                if (size) {
+                    img.width = size[0];
+                    img.height = size[1];
+                }
+                img.src = photoSrc(path);
+
+                button.appendChild(img);
+                button.addEventListener('click', () => show(i));
+                track.appendChild(button);
+                thumbs.push(button);
+            });
+        }
+
+        function placeRow(animate) {
+            const t = thumbs[pos];
+            const offset = thumbsBox.clientWidth / 2 - (t.offsetLeft + t.offsetWidth / 2);
+            track.style.transition = animate ? '' : 'none';
+            track.style.transform = `translateX(${offset}px)`;
+            if (!animate) track.offsetHeight; // apply straight away
+        }
+
+        function moveRow(i) {
+            // Glide the shortest way to photo i (possibly into a neighbouring copy)
+            const options = [i, count + i, 2 * count + i];
+            pos = options.reduce((a, b) => Math.abs(b - pos) < Math.abs(a - pos) ? b : a);
+            thumbs.forEach((t, n) => t.classList.toggle('current', n % count === i));
+            placeRow(true);
+        }
+
+        // After gliding, hop back to the identical spot in the middle copy
+        track.addEventListener('transitionend', (e) => {
+            if (e.target !== track) return;
+            if (pos < count || pos >= 2 * count) {
+                pos = count + (pos % count);
+                placeRow(false);
+            }
+        });
+
+        window.addEventListener('resize', () => placeRow(false));
+
+        // ---------- Main photo ----------
+        // Fade to photo i once it has fully loaded (so it never pops in half-drawn)
+        function show(i) {
+            index = (i + count) % count;
+            const next = layers[1 - front];
+            const target = photos[index];
+            changing = true;
+            moveRow(index);
+
+            next.src = target;
+            next.alt = `Photograph ${index + 1} of ${count}`;
+            next.decode().catch(() => {}).then(() => {
+                if (next.getAttribute('src') !== target) return; // a newer change took over
+                next.classList.add('visible');
+                layers[front].classList.remove('visible');
+                front = 1 - front;
+                changing = false;
+                // Start loading the following photo in the background
+                new Image().src = photos[(index + 1) % count];
+            });
+
+            restartTimer();
+        }
+
+        function restartTimer() {
+            clearInterval(timer);
+            timer = setInterval(() => {
+                if (!changing && !modal.classList.contains('active')) show(index + 1);
+            }, SECONDS_PER_PHOTO * 1000);
+        }
+
+        // Click / tap the photo: open it larger (full-size view with its own arrows)
+        stage.addEventListener('click', () => openModal(photos[index], photos));
+
+        // When the full-size view closes, carry on from the photo it ended on
+        new MutationObserver(() => {
+            if (!modal.classList.contains('active') && modalIndex !== index) show(modalIndex);
+            else if (!modal.classList.contains('active')) restartTimer();
+        }).observe(modal, { attributes: true, attributeFilter: ['class'] });
+
+        // Arrow keys step through (the full-size view handles its own keys)
+        document.addEventListener('keydown', (e) => {
+            if (modal.classList.contains('active')) return;
+            if (e.key === 'ArrowRight') show(index + 1);
+            if (e.key === 'ArrowLeft') show(index - 1);
+        });
+
+        // Swipe the main photo on touch screens
+        let touchStartX = null;
+        stage.addEventListener('touchstart', (e) => {
+            touchStartX = e.touches[0].clientX;
+        }, { passive: true });
+        stage.addEventListener('touchend', (e) => {
+            if (touchStartX === null) return;
+            const deltaX = e.changedTouches[0].clientX - touchStartX;
+            if (Math.abs(deltaX) > 40) {
+                show(index + (deltaX < 0 ? 1 : -1));
+                e.preventDefault(); // don't also count it as a tap
+            }
+            touchStartX = null;
+        });
+
+        placeRow(false); // start centred without gliding in
+        show(0);
+    </script>
+
+</body>
+
+</html>

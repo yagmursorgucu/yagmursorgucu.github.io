@@ -1,6 +1,6 @@
 // Global state for Masonry instances
 let galleryMasonry = null;
-let workPageMasonry = { msnry: null, msnryAlbums: null };
+let workPageMasonry = { msnry: null };
 
 // Global configuration
 const CONFIG = {
@@ -13,9 +13,18 @@ const CONFIG = {
     {
         // Editorial (magazine) layout.
         // Spread types: 'left' / 'right' = one picture with text beside it,
-        // 'pair' = two staggered pictures, 'full' = one large centred picture.
+        // 'pair' = two staggered pictures, 'full' = one large centred picture,
+        // 'offset' = big picture left + small picture lower right,
+        // 'offset-reverse' = small picture upper left + big picture right,
+        // 'duo' = two equal pictures side by side, 'wide' = full-width picture.
+        // intro.image (optional) = full-width opening picture above the title.
+        // intro.details (optional) = small line under the title, e.g. place and years.
+        // Spreads can also take label / title / text for a small caption.
+        // theme: 'zine' (optional) = paper spreads with taped-in prints (use 'pair' spreads);
+        // add timeline: true for a line down the middle (use 'page' spreads, one per picture).
         // Image numbers refer to files in the folder (1 = 001.jpg).
         name: 'Passerby',
+        year: '2024',   // PLACEHOLDER - shown under the album on the Work page
         folder: 'albums/passerby',
         imageCount: 8,
         coverImage: '006',
@@ -23,26 +32,52 @@ const CONFIG = {
         layout: 'editorial',
         intro: {
             title: 'Passerby',
+            details: 'Place, years · 8 photographs',
             text: 'A short introduction to the series goes here. Two or three sentences about where and when the photographs were taken and what they are about.'
         },
         spreads: [
-            { type: 'left',  images: [1],    label: '01', title: 'Title one',   text: 'A small caption or a few lines of text that sit beside the picture.' },
-            { type: 'right', images: [2],    label: '02', title: 'Title two',   text: 'A small caption or a few lines of text that sit beside the picture.' },
-            { type: 'pair',  images: [3, 4], label: '03', title: 'Title three', text: 'A caption for the pair of pictures.' },
-            { type: 'full',  images: [5],    label: '04', title: 'Title four',  text: 'A caption for the large picture.' },
-            { type: 'left',  images: [6],    label: '05', title: 'Title five',  text: 'A small caption or a few lines of text that sit beside the picture.' },
-            { type: 'pair',  images: [7, 8], label: '06', title: 'Title six',   text: 'A caption for the pair of pictures.' }
+            { type: 'full', images: [1] },
+            { type: 'full', images: [5] },
+            { type: 'full', images: [2] },
+            { type: 'full', images: [6] },
+            { type: 'full', images: [3] },
+            { type: 'full', images: [7] },
+            { type: 'full', images: [4] },
+            { type: 'full', images: [8] }
         ]
     },
     {
         name: 'Between Us',
+        year: '2022–2025',   // PLACEHOLDER - shown under the album on the Work page
         folder: 'albums/between',
         imageCount: 21,
         coverImage: '013',
-        coverExtension: 'jpg'
+        coverExtension: 'jpg',
+        layout: 'editorial',
+        intro: {
+            image: 1,
+            title: 'Between Us',
+            text: 'A short introduction to the series goes here. Two or three sentences about where and when the photographs were taken and what they are about.'
+        },
+        spreads: [
+            { type: 'offset', images: [3, 2] },
+            { type: 'duo',    images: [7, 10] },
+            { type: 'wide',   images: [4] },
+            { type: 'offset', images: [5, 11] },
+            { type: 'duo',    images: [13, 17] },
+            { type: 'wide',   images: [6] },
+            { type: 'offset', images: [8, 18] },
+            { type: 'wide',   images: [9] },
+            { type: 'offset', images: [12, 20] },
+            { type: 'wide',   images: [14] },
+            { type: 'duo',    images: [15, 16] },
+            { type: 'wide',   images: [19] },
+            { type: 'wide',   images: [21] }
+        ]
     },
     {
         name: 'Moribund',
+        year: '2022',   // PLACEHOLDER - shown under the album on the Work page
         folder: 'albums/moribund',
         imageCount: 20,
         coverImage: '006',
@@ -84,23 +119,50 @@ function createPhoto(path, alt) {
 
     img.src = photoSrc(path);
     img.dataset.full = path;
-    img.addEventListener('click', () => openModal(path));
+    // img.modalGallery (set by e.g. the carousel) lets the full-size view step through a set
+    img.addEventListener('click', () => openModal(path, img.modalGallery));
     return img;
 }
 
 // Modal functions
-function openModal(src) {
+// When a photo is opened from a set (e.g. the Moribund carousel), the
+// full-size view can step through that set with arrows / keys / swipes
+let modalGallery = null;
+let modalIndex = 0;
+
+function openModal(src, gallery) {
     const modal = document.getElementById('modal');
     const modalImage = document.getElementById('modalImage');
+    modalGallery = gallery && gallery.length > 1 ? gallery : null;
+    modalIndex = modalGallery ? Math.max(0, modalGallery.indexOf(src)) : 0;
+    modal.classList.toggle('has-nav', !!modalGallery);
     modalImage.src = src;
     modal.classList.add('active');
     document.body.style.overflow = 'hidden';
+    preloadModalNeighbours();
+}
+
+function stepModal(direction) {
+    if (!modalGallery) return;
+    modalIndex = (modalIndex + direction + modalGallery.length) % modalGallery.length;
+    document.getElementById('modalImage').src = modalGallery[modalIndex];
+    preloadModalNeighbours();
+}
+
+// Start loading the previous and next full-size photos so arrows feel instant
+function preloadModalNeighbours() {
+    if (!modalGallery) return;
+    [-1, 1].forEach(offset => {
+        const i = (modalIndex + offset + modalGallery.length) % modalGallery.length;
+        new Image().src = modalGallery[i];
+    });
 }
 
 function closeModal() {
     const modal = document.getElementById('modal');
     modal.classList.remove('active');
     document.body.style.overflow = 'auto';
+    modalGallery = null;
 }
 
 // Initialize modal handlers
@@ -116,6 +178,34 @@ function initModal() {
     });
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') closeModal();
+        if (!modal.classList.contains('active')) return;
+        if (e.key === 'ArrowLeft') stepModal(-1);
+        if (e.key === 'ArrowRight') stepModal(1);
+    });
+
+    // Prev / next arrows (only shown when the photo belongs to a set)
+    const arrow = (direction, label, path, step) => {
+        const button = document.createElement('button');
+        button.className = `modal-arrow modal-arrow-${direction}`;
+        button.type = 'button';
+        button.setAttribute('aria-label', label);
+        button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
+        button.addEventListener('click', () => stepModal(step));
+        modal.appendChild(button);
+    };
+    arrow('prev', 'Previous image', 'M15 5l-7 7 7 7', -1);
+    arrow('next', 'Next image', 'M9 5l7 7-7 7', 1);
+
+    // Swipe on touch screens
+    let touchStartX = null;
+    modal.addEventListener('touchstart', (e) => {
+        touchStartX = e.touches[0].clientX;
+    }, { passive: true });
+    modal.addEventListener('touchend', (e) => {
+        if (touchStartX === null) return;
+        const deltaX = e.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(deltaX) > 40) stepModal(deltaX < 0 ? 1 : -1);
+        touchStartX = null;
     });
 }
 
@@ -186,6 +276,10 @@ function createCarousel(images) {
 
     const count = images.length;
 
+    // Full-size view steps through the carousel's photos
+    const gallery = images.map(img => img.dataset.full);
+    images.forEach(img => { img.modalGallery = gallery; });
+
     const addSlide = (img) => {
         const slide = document.createElement('div');
         slide.className = 'carousel-slide';
@@ -195,7 +289,7 @@ function createCarousel(images) {
 
     const cloneImage = (img) => {
         const clone = img.cloneNode();
-        clone.addEventListener('click', () => openModal(clone.dataset.full));
+        clone.addEventListener('click', () => openModal(clone.dataset.full, gallery));
         return clone;
     };
 
@@ -298,7 +392,7 @@ document.addEventListener('keydown', (e) => {
 });
 
 // Build a magazine-style layout from an album's intro and spreads
-function createEditorial(album) {
+function createEditorial(album, nextAlbum, openAlbum) {
     const fragment = document.createDocumentFragment();
 
     const el = (tag, className, text) => {
@@ -308,9 +402,30 @@ function createEditorial(album) {
         return node;
     };
 
+    // Every photo in page order, so the full-size view steps through the sequence
+    const photos = [];
+
+    const photo = (number) => {
+        const fileName = String(number).padStart(3, '0');
+        const img = createPhoto(`${album.folder}/${fileName}.jpg`, `${album.name} - Image ${fileName}`);
+        photos.push(img);
+        return img;
+    };
+
+    if (album.intro && album.intro.image) {
+        const hero = el('figure', 'editorial-hero');
+        const img = photo(album.intro.image);
+        img.loading = 'eager';
+        hero.appendChild(img);
+        fragment.appendChild(hero);
+    }
+
     if (album.intro) {
         const header = el('div', 'editorial-header');
         header.appendChild(el('h2', 'editorial-title', album.intro.title));
+        if (album.intro.details) {
+            header.appendChild(el('p', 'editorial-details', album.intro.details));
+        }
         if (album.intro.text) {
             header.appendChild(el('p', 'editorial-intro', album.intro.text));
         }
@@ -321,9 +436,9 @@ function createEditorial(album) {
         const section = el('section', `editorial-spread editorial-${spread.type}`);
 
         spread.images.forEach((number, i) => {
-            const fileName = String(number).padStart(3, '0');
             const figure = el('figure', `editorial-figure editorial-figure-${i + 1}`);
-            const img = createPhoto(`${album.folder}/${fileName}.jpg`, `${album.name} - Image ${fileName}`);
+            const img = photo(number);
+            if (img.height > img.width) figure.classList.add('is-portrait');
             figure.appendChild(img);
             section.appendChild(figure);
         });
@@ -339,6 +454,16 @@ function createEditorial(album) {
         fragment.appendChild(section);
     });
 
+    const gallery = photos.map(img => img.dataset.full);
+    photos.forEach(img => { img.modalGallery = gallery; });
+
+    if (nextAlbum) {
+        const next = el('button', 'editorial-next', 'Next project');
+        next.type = 'button';
+        next.addEventListener('click', () => openAlbum(nextAlbum));
+        fragment.appendChild(next);
+    }
+
     return fragment;
 }
 
@@ -349,7 +474,6 @@ function initWorkPage() {
     const imagesWrapper = document.querySelector('.images-wrapper');
 
     let msnry = null;
-    let msnryAlbums = null;
 
     function displayAlbums() {
         albumsView.style.display = 'grid';
@@ -361,34 +485,15 @@ function initWorkPage() {
             albumItem.className = 'album-item';
             albumItem.innerHTML = `
                 <img src="${photoSrc(`${album.folder}/${album.coverImage}.${album.coverExtension || 'jpg'}`)}" alt="${album.name}" class="album-thumbnail">
-                <div class="album-name">${album.name}</div>
+                <div class="album-caption">
+                    <span class="album-name">${album.name}</span>
+                    <span class="album-year">${album.year || ''}</span>
+                </div>
             `;
-            albumItem.addEventListener('click', () => displayAlbumImages(album));
+            albumItem.addEventListener('click', () => openAlbum(album));
             albumsView.appendChild(albumItem);
         });
-
-        if (msnryAlbums) msnryAlbums.destroy();
-        msnryAlbums = new Masonry(albumsView, {
-            itemSelector: '.album-item',
-            columnWidth: getColumnWidth(),
-            percentPosition: true,
-            transitionDuration: '0.2s'
-        });
-        workPageMasonry.msnryAlbums = msnryAlbums;
-
-        const imgLoadAlbums = imagesLoaded(albumsView);
-        imgLoadAlbums.on('progress', function (instance, image) {
-            setTimeout(() => {
-                msnryAlbums.reloadItems();
-                msnryAlbums.layout();
-            }, 100);
-        });
-        imgLoadAlbums.on('always', function () {
-            setTimeout(() => {
-                msnryAlbums.reloadItems();
-                msnryAlbums.layout();
-            }, 100);
-        });
+        // Columns are laid out by CSS grid (see #albumsView in styles.css)
     }
 
     function displayAlbumImages(album) {
@@ -405,6 +510,14 @@ function initWorkPage() {
             'editorial-grid',
             album.layout === 'editorial'
         );
+        imagesGrid.classList.toggle(
+            'zine-grid',
+            album.theme === 'zine'
+        );
+        imagesGrid.classList.toggle(
+            'timeline-grid',
+            !!album.timeline
+        );
 
         if (album.layout === 'editorial') {
             if (msnry) {
@@ -412,7 +525,9 @@ function initWorkPage() {
                 msnry = null;
             }
             workPageMasonry.msnry = null;
-            imagesGrid.appendChild(createEditorial(album));
+            const albums = CONFIG.albums;
+            const nextAlbum = albums[(albums.indexOf(album) + 1) % albums.length];
+            imagesGrid.appendChild(createEditorial(album, nextAlbum, openAlbum));
             return;
         }
 
@@ -504,7 +619,33 @@ function initWorkPage() {
         }
     }
 
-    displayAlbums();
+    // Each album gets its own address (e.g. work.html#passerby), so the
+    // browser's back button returns to the album list instead of leaving the page
+    function albumSlug(album) {
+        return album.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    }
+
+    function openAlbum(album) {
+        history.pushState(null, '', `#${albumSlug(album)}`);
+        displayAlbumImages(album);
+        window.scrollTo(0, 0);
+    }
+
+    // Show whatever the address points to: an album, or the album list
+    function showFromAddress() {
+        const slug = decodeURIComponent(location.hash.slice(1));
+        const album = CONFIG.albums.find(a => albumSlug(a) === slug);
+        const modal = document.getElementById('modal');
+        if (modal && modal.classList.contains('active')) closeModal();
+        if (album) {
+            displayAlbumImages(album);
+        } else {
+            displayAlbums();
+        }
+    }
+
+    window.addEventListener('popstate', showFromAddress);
+    showFromAddress();
 }
 
 // Initialize on page load
@@ -520,7 +661,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // Global resize handler for all Masonry instances
 window.addEventListener('resize', () => {
-    const newColumnWidth = getColumnWidth();
 
     if (galleryMasonry) {
         galleryMasonry.options.gutter =
@@ -540,11 +680,5 @@ window.addEventListener('resize', () => {
 
     if (activeCarousel) {
         activeCarousel.refresh();
-    }
-
-    if (workPageMasonry.msnryAlbums) {
-        workPageMasonry.msnryAlbums.options.columnWidth = newColumnWidth;
-        workPageMasonry.msnryAlbums.reloadItems();
-        workPageMasonry.msnryAlbums.layout();
     }
 });

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yağmur Sorgucu</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+
+    <!-- Homepage preview, option 4: one horizontal strip, like a contact sheet -->
+    <style>
+        main {
+            padding: 40px 0 30px;
+        }
+
+        .strip {
+            display: flex;
+            gap: 24px;
+            height: calc(100vh - 220px);
+            min-height: 320px;
+            padding: 0 50px;
+            overflow-x: auto;
+            overflow-y: hidden;
+            scrollbar-width: thin;
+            scrollbar-color: #444 transparent;
+        }
+
+        .strip img {
+            display: block;
+            flex: 0 0 auto;
+            height: 100%;
+            width: auto;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .strip img:hover {
+            opacity: 0.8;
+        }
+
+        .strip-hint {
+            margin-top: 18px;
+            padding: 0 50px;
+            color: #8a8a8a;
+            font-size: 11px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        .hint-touch {
+            display: none;
+        }
+
+        /* Phones / tablets: every photo fits on screen, swipes snap one photo at a time */
+        @media (max-width: 800px) {
+            .strip {
+                height: auto;
+                min-height: 0;
+                align-items: center;
+                gap: 12px;
+                padding: 0 20px;
+                scroll-snap-type: x mandatory;
+                scroll-padding: 0 20px;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .strip img {
+                height: auto;
+                width: auto;
+                max-width: calc(100vw - 56px);
+                max-height: 62vh;
+                max-height: 62svh;
+                scroll-snap-align: center;
+            }
+
+            /* keeps space after the last photo so it can reach the centre */
+            .strip::after {
+                content: '';
+                flex: 0 0 8px;
+            }
+
+            .strip-hint {
+                padding: 0 20px;
+            }
+
+            .hint-mouse {
+                display: none;
+            }
+
+            .hint-touch {
+                display: inline;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">
+            <a href="index.html">
+                <span>YAĞMUR</span>
+                <span>SORGUCU</span>
+            </a>
+        </div>
+        <nav>
+            <a href="work.html">Work</a>
+            <a href="about.html">About</a>
+        </nav>
+    </header>
+
+    <main>
+        <div class="strip" id="strip"></div>
+        <p class="strip-hint"><span class="hint-mouse">Scroll</span><span class="hint-touch">Swipe</span> &rarr;</p>
+    </main>
+
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <button class="modal-close" id="modalClose">&times;</button>
+            <img id="modalImage" src="" alt="">
+        </div>
+    </div>
+
+    <script src="image-sizes.js"></script>
+    <script src="script.js"></script>
+    <script>
+        const strip = document.getElementById('strip');
+        const photos = [];
+
+        // Newest first, same as the current homepage
+        for (let i = CONFIG.gallery.totalImages; i >= 1; i--) {
+            const fileName = String(i).padStart(3, '0');
+            photos.push(createPhoto(`images/${fileName}.jpg`, `Gallery Image ${fileName}`));
+        }
+
+        // Full-size view can step through the whole strip
+        const gallery = photos.map(img => img.dataset.full);
+        photos.forEach(img => {
+            img.modalGallery = gallery;
+            // Load all thumbnails up front: lazy loading inside a sideways-scrolling
+            // row is unreliable on iPhones (photos can stay blank)
+            img.loading = 'eager';
+            strip.appendChild(img);
+        });
+
+        // A normal mouse wheel scrolls the strip sideways
+        strip.addEventListener('wheel', (e) => {
+            if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+                strip.scrollLeft += e.deltaY;
+                e.preventDefault();
+            }
+        }, { passive: false });
+    </script>
+
+</body>
+
+</html>
