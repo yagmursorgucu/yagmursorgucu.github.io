@@ -44,7 +44,7 @@ const CONFIG = {
     {
         name: 'Moribund',
         folder: 'albums/moribund',
-        imageCount: 7,
+        imageCount: 20,
         coverImage: '006',
         coverExtension: 'jpg',
         firstImageExtension: 'gif'

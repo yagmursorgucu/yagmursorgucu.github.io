@@ -22,7 +22,7 @@ const IMAGE_SIZES = {
     "images/020.jpg": [2800, 1867],
     "images/021.jpg": [1867, 2800],
     "images/022.jpg": [2800, 1867],
-    "images/023.jpg": [3637, 2433],
+    "images/023.JPG": [3637, 2433],
     "images/024.jpg": [2944, 2944],
     "images/025.jpg": [1647, 1023],
     "images/026.jpg": [1867, 2800],
