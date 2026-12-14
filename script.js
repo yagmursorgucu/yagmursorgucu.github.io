@@ -24,7 +24,7 @@ const CONFIG = {
         // add timeline: true for a line down the middle (use 'page' spreads, one per picture).
         // Image numbers refer to files in the folder (1 = 001.jpg).
         name: 'Passerby',
-        year: '2024',   // PLACEHOLDER - shown under the album on the Work page
+        year: '2025-2026',   // PLACEHOLDER - shown under the album on the Work page
         folder: 'albums/passerby',
         imageCount: 8,
         coverImage: '006',
@@ -32,8 +32,8 @@ const CONFIG = {
         layout: 'editorial',
         intro: {
             title: 'Passerby',
-            details: 'Place, years · 8 photographs',
-            text: 'A short introduction to the series goes here. Two or three sentences about where and when the photographs were taken and what they are about.'
+            details: '2025-2026',
+            text: 'Passerby grew out of a recurring feeling of never quite arriving. Following fleeting moments and places in transition, it reflects a sense of impermanence and uncertainty, with a somewhat indirect, detached way of experiencing the world. The photographs often leave things unresolved, mirroring an experience of moving through the world without ever fully grasping or settling into it.'
         },
         spreads: [
             { type: 'full', images: [1] },
@@ -48,7 +48,7 @@ const CONFIG = {
     },
     {
         name: 'Between Us',
-        year: '2022–2025',   // PLACEHOLDER - shown under the album on the Work page
+        year: '2024',   // PLACEHOLDER - shown under the album on the Work page
         folder: 'albums/between',
         imageCount: 21,
         coverImage: '013',
@@ -57,7 +57,8 @@ const CONFIG = {
         intro: {
             image: 1,
             title: 'Between Us',
-            text: 'A short introduction to the series goes here. Two or three sentences about where and when the photographs were taken and what they are about.'
+            details: '2024',
+            text: 'Over six months in the West Nile region of Uganda, I photographed the people I encountered and the places I came to know. Between Us developed through these encounters, moving between moments of play, everyday interactions, and observations of the surrounding landscape.'
         },
         spreads: [
             { type: 'offset', images: [3, 2] },
@@ -537,8 +538,7 @@ function initWorkPage() {
                 intro.className = 'project-intro';
 
                 intro.innerHTML = `
-                    <p>As of 2022 in Turkey, nearly 70 natural lakes larger than the whole surface of the Marmara Sea have dried up. All the remaining lake areas are battling with loss of natural texture, biodiversity and are under a massive threat imposed mainly by wrong agricultural practices and pollution.</p>
-                    <p>Focusing on this major environmental problem, the project “Moribund" covers stories of 3 different lakes facing drought in the Central Anatolian region of Turkey: Eber, Akşehir and Seyfe. Told through multimedia web stories combining photography, written text and audio clips, Moribund takes the viewer on a journey through the plainlands of Anatolia as they witness this ongoing silent destruction and reconsider their place within nature.</p>
+                    <p> Moribund is an ongoing project exploring the changing landscapes of Central Anatolia through three lakes facing severe drought: Eber, Akşehir, and Seyfe. Through multimedia stories combining photography, text, and sound, it traces the environmental and social consequences of their decline, looking at the relationship between water, landscape, and the people whose lives are built around it.</p>
                 `;
 
                  fragment.appendChild(intro);
