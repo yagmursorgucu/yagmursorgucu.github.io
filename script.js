@@ -83,7 +83,13 @@ const CONFIG = {
         imageCount: 20,
         coverImage: '006',
         coverExtension: 'jpg',
-        firstImageExtension: 'gif'
+        firstImageExtension: 'gif',
+        // Title, year line and text above the GIF (same look as the other albums)
+        intro: {
+            title: 'Moribund',
+            details: '2022',
+            text: 'Moribund is an ongoing project exploring the changing landscapes of Central Anatolia through three lakes facing severe drought: Eber, Akşehir, and Seyfe. Through multimedia stories combining photography, text, and sound, it traces the environmental and social consequences of their decline, looking at the relationship between water, landscape, and the people whose lives are built around it.'
+        }
     }
 ]
 };
@@ -136,7 +142,6 @@ function openModal(src, gallery) {
     const modalImage = document.getElementById('modalImage');
     modalGallery = gallery && gallery.length > 1 ? gallery : null;
     modalIndex = modalGallery ? Math.max(0, modalGallery.indexOf(src)) : 0;
-    modal.classList.toggle('has-nav', !!modalGallery);
     modalImage.src = src;
     modal.classList.add('active');
     document.body.style.overflow = 'hidden';
@@ -169,13 +174,25 @@ function closeModal() {
 // Initialize modal handlers
 function initModal() {
     const modal = document.getElementById('modal');
-    const modalClose = document.getElementById('modalClose');
+    if (!modal) return;
 
-    if (!modal || !modalClose) return;
-
-    modalClose.addEventListener('click', closeModal);
+    // No buttons on screen: click anywhere outside the photo (or press Esc) to close.
+    // On the photo itself, the outer 20% on each side steps to the previous / next one.
+    const modalImage = document.getElementById('modalImage');
+    const EDGE = 0.20;
+    const sideOf = (e) => {
+        if (!modalGallery) return 0;
+        const box = modalImage.getBoundingClientRect();
+        const x = (e.clientX - box.left) / box.width;
+        return x < EDGE ? -1 : x > 1 - EDGE ? 1 : 0;
+    };
     modal.addEventListener('click', (e) => {
-        if (e.target === modal) closeModal();
+        if (e.target !== modalImage) closeModal();
+        else if (sideOf(e)) stepModal(sideOf(e));
+    });
+    // Normal hand pointer over the clickable edges, plain arrow elsewhere on the photo
+    modalImage.addEventListener('mousemove', (e) => {
+        modalImage.style.cursor = sideOf(e) ? 'pointer' : 'default';
     });
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') closeModal();
@@ -183,19 +200,6 @@ function initModal() {
         if (e.key === 'ArrowLeft') stepModal(-1);
         if (e.key === 'ArrowRight') stepModal(1);
     });
-
-    // Prev / next arrows (only shown when the photo belongs to a set)
-    const arrow = (direction, label, path, step) => {
-        const button = document.createElement('button');
-        button.className = `modal-arrow modal-arrow-${direction}`;
-        button.type = 'button';
-        button.setAttribute('aria-label', label);
-        button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
-        button.addEventListener('click', () => stepModal(step));
-        modal.appendChild(button);
-    };
-    arrow('prev', 'Previous image', 'M15 5l-7 7 7 7', -1);
-    arrow('next', 'Next image', 'M9 5l7 7-7 7', 1);
 
     // Swipe on touch screens
     let touchStartX = null;
@@ -477,6 +481,7 @@ function initWorkPage() {
     let msnry = null;
 
     function displayAlbums() {
+        document.body.classList.remove('album-with-title');
         albumsView.style.display = 'grid';
         imagesWrapper.style.display = 'none';
         albumsView.innerHTML = '';
@@ -499,7 +504,8 @@ function initWorkPage() {
 
     function displayAlbumImages(album) {
         currentAlbum = album;
-        albumsView.style.display = 'none';
+        // Softer header name while an album with its own title is open
+        document.body.classList.toggle('album-with-title', !!(album.intro && album.intro.title));        albumsView.style.display = 'none';
         imagesWrapper.style.display = 'block';
         imagesGrid.innerHTML = '';
         activeCarousel = null;
@@ -529,21 +535,29 @@ function initWorkPage() {
             const albums = CONFIG.albums;
             const nextAlbum = albums[(albums.indexOf(album) + 1) % albums.length];
             imagesGrid.appendChild(createEditorial(album, nextAlbum, openAlbum));
+            alignIntroToFirstImage();
             return;
         }
 
         const fragment = document.createDocumentFragment();
-            if (album.name === 'Moribund') {
-                const intro = document.createElement('div');
-                intro.className = 'project-intro';
 
-                intro.innerHTML = `
-                    <p> Moribund is an ongoing project exploring the changing landscapes of Central Anatolia through three lakes facing severe drought: Eber, Akşehir, and Seyfe. Through multimedia stories combining photography, text, and sound, it traces the environmental and social consequences of their decline, looking at the relationship between water, landscape, and the people whose lives are built around it.</p>
-                `;
+        // Title, year line and text, built the same way as the editorial albums
+        if (album.intro) {
+            const header = document.createElement('div');
+            header.className = 'editorial-header';
+            const add = (tag, className, text) => {
+                if (!text) return;
+                const node = document.createElement(tag);
+                node.className = className;
+                node.textContent = text;
+                header.appendChild(node);
+            };
+            add('h2', 'editorial-title', album.intro.title);
+            add('p', 'editorial-details', album.intro.details);
+            add('p', 'editorial-intro', album.intro.text);
+            fragment.appendChild(header);
+        }
 
-                 fragment.appendChild(intro);
-            }
-            
         const isMoribund = album.name === 'Moribund';
         const carouselImages = [];
 
@@ -582,8 +596,9 @@ function initWorkPage() {
         }
 
         imagesGrid.appendChild(fragment);
+        alignIntroToFirstImage();
 
-        
+
         if (msnry) {
             msnry.destroy();
             msnry = null;
@@ -659,8 +674,32 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
+// Line an album's title block up with the left edge of its first picture
+// (and keep it no wider than that picture). Re-run when the picture
+// loads and when the window is resized.
+function alignIntroToFirstImage() {
+    const grid = document.getElementById('imagesGrid');
+    const header = grid && grid.querySelector('.editorial-header');
+    const img = header && grid.querySelector('img');
+    if (!img) return;
+
+    const place = () => {
+        if (!header.isConnected) return;
+        // Some pictures only get their size once loaded; wait for that
+        if (img.getBoundingClientRect().width === 0) return;
+        header.style.marginLeft = '0px';
+        const offset = img.getBoundingClientRect().left - header.getBoundingClientRect().left;
+        header.style.marginLeft = `${Math.max(0, offset)}px`;
+        header.style.maxWidth = `${Math.min(720, img.getBoundingClientRect().width)}px`;
+    };
+
+    place();
+    if (!img.complete) img.addEventListener('load', place, { once: true });
+}
+
 // Global resize handler for all Masonry instances
 window.addEventListener('resize', () => {
+    alignIntroToFirstImage();
 
     if (galleryMasonry) {
         galleryMasonry.options.gutter =

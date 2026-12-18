@@ -36,16 +36,21 @@
             width: min(1100px, 100%);
             height: calc(100svh - 330px);
             min-height: 280px;
-            cursor: zoom-in;
         }
 
+        /* Each photo is only as big as the picture itself (fitted and centred
+           in the frame), so only the photo - not the empty space - is clickable */
         .single-stage img {
             position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
             opacity: 0;
+            pointer-events: none;   /* the hidden layer never catches clicks */
             transition: opacity 1.6s ease;
             user-select: none;
             -webkit-user-drag: none;
@@ -53,6 +58,8 @@
 
         .single-stage img.visible {
             opacity: 1;
+            pointer-events: auto;
+            cursor: pointer;
         }
 
         /* Endless preview row: the current photo always sits in the middle,
@@ -135,7 +142,7 @@
         </div>
         <nav>
             <a href="work.html">Work</a>
-            <a href="about.html">About</a>
+            <a href="contact.html">Contact</a>
         </nav>
     </header>
 
@@ -151,7 +158,6 @@
 
     <div class="modal" id="modal">
         <div class="modal-content">
-            <button class="modal-close" id="modalClose">&times;</button>
             <img id="modalImage" src="" alt="">
         </div>
     </div>
@@ -196,10 +202,12 @@
                 img.decoding = 'async';
                 const size = typeof IMAGE_SIZES !== 'undefined' && IMAGE_SIZES[path];
                 if (size) {
-                    img.width = size[0];
+                    img.width = size[0];   // reserves the right shape before loading
                     img.height = size[1];
                 }
-                img.src = photoSrc(path);
+                // The picture itself is fetched later (loadThumbs), so the
+                // big photo isn't held up by dozens of previews
+                img.dataset.src = photoSrc(path);
 
                 button.appendChild(img);
                 button.addEventListener('click', () => show(i));
@@ -240,28 +248,50 @@
         // Re-centre once everything (fonts, previews) has loaded and settled
         window.addEventListener('load', () => placeRow(false));
 
+        // Fetch the preview pictures (once, after the first big photo is up)
+        let thumbsLoaded = false;
+        function loadThumbs() {
+            if (thumbsLoaded) return;
+            thumbsLoaded = true;
+            track.querySelectorAll('img').forEach(img => {
+                img.fetchPriority = 'low';
+                img.src = img.dataset.src;
+            });
+        }
+
+        // Download a big photo ahead of time, ahead of the previews
+        function preload(path) {
+            const img = new Image();
+            img.fetchPriority = 'high';
+            img.src = path;
+        }
+
         // ---------- Main photo ----------
-        // Fade to photo i once it has fully loaded (so it never pops in half-drawn)
+        // Fade to photo i once it has fully loaded (so it never pops in half-drawn).
+        // The preview row moves at the same moment, so the two always match.
         function show(i) {
             index = (i + count) % count;
+            const shown = index;
             const next = layers[1 - front];
-            const target = photos[index];
+            const target = photos[shown];
             changing = true;
-            moveRow(index);
+            clearInterval(timer); // the clock starts once the photo is actually showing
 
+            next.fetchPriority = 'high';
             next.src = target;
-            next.alt = `Photograph ${index + 1} of ${count}`;
+            next.alt = `Photograph ${shown + 1} of ${count}`;
             next.decode().catch(() => {}).then(() => {
                 if (next.getAttribute('src') !== target) return; // a newer change took over
                 next.classList.add('visible');
                 layers[front].classList.remove('visible');
                 front = 1 - front;
                 changing = false;
+                moveRow(shown);
+                loadThumbs();
                 // Start loading the following photo in the background
-                new Image().src = photos[(index + 1) % count];
+                preload(photos[(shown + 1) % count]);
+                restartTimer();
             });
-
-            restartTimer();
         }
 
         function restartTimer() {
@@ -272,7 +302,8 @@
         }
 
         // Click / tap the photo: open it larger (full-size view with its own arrows)
-        stage.addEventListener('click', () => openModal(photos[index], photos));
+        // (only the photo itself, not the empty space around it)
+        layers.forEach(layer => layer.addEventListener('click', () => openModal(layer.getAttribute('src'), photos)));
 
         // When the full-size view closes, carry on from the photo it ended on
         new MutationObserver(() => {
