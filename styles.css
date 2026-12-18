@@ -236,8 +236,8 @@ main h1 {
 }
 
 .contact-link-icon svg {
-    width: 70%;
-    height: 70%;
+    width: 65%;
+    height: 65%;
 }
 
 .contact-link-icon svg path,
@@ -1266,7 +1266,7 @@ margin-bottom: 20px;
 
 /* Cover */
 .zine-grid .editorial-header {
-    max-width: 10px;
+    max-width: 1100px;
     margin: 0 auto 80px;
     padding: 70px 60px 60px;
     text-align: left;
