@@ -1596,13 +1596,11 @@ margin-bottom: 20px;
     }
 }
 
-/* Work page album list: plain CSS grid
-   (overrides the older float-based .album-item widths and margins).
-   Covers are sized as if 5 fit per row (4 on tablets), with extra space
-   between them; as many as fit go on each row. */
+/* Work page album list: plain CSS grid, 4 / 3 / 2 columns
+   (overrides the older float-based .album-item widths and margins) */
 #albumsView {
-    grid-template-columns: repeat(auto-fill, calc((100% - 160px) / 5));
-    gap: 60px 80px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 50px;
     align-items: start;
 }
 
@@ -1614,20 +1612,19 @@ margin-bottom: 20px;
 
 @media (max-width: 1200px) {
     #albumsView {
-        grid-template-columns: repeat(auto-fill, calc((100% - 90px) / 4));
-        gap: 50px 60px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
 
 @media (max-width: 800px) {
     #albumsView {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 40px 28px;
+        gap: 30px 20px;
     }
 }
 
 @media (max-width: 500px) {
     #albumsView {
-        gap: 32px 20px;
+        gap: 24px 12px;
     }
 }
