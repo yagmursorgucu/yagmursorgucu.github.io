@@ -40,6 +40,16 @@ header {
     transition: opacity 0.2s;
 }
 
+/* In an album with its own title, the header name fades from white at the
+   top to grey at the bottom, so it draws less attention than the title */
+body.album-with-title .logo a {
+    background: linear-gradient(to bottom, #ffffff 0%, #a8a8a8 55%, #5e5e5e 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+}
+
 .logo a:hover {
     opacity: 0.6;
 }
@@ -67,7 +77,7 @@ main {
 }
 
 main h1 {
-    font-size: 20px;
+    font-size: 17px;
     margin-bottom: 40px;
 }
 
@@ -177,8 +187,8 @@ main h1 {
     opacity: 0.8;
 }
 
-/* About page */
-.about-section {
+/* Contact page */
+.contact-section {
     display: flex;
     align-items: center;
     gap: 24px;
@@ -186,27 +196,27 @@ main h1 {
     max-width: 900px;
 }
 
-.about-section h1 {
+.contact-section h1 {
     margin-bottom: 30px;
     color: #ffff;
 }
 
-.about-section .left {
+.contact-section .left {
     flex: 1;
 }
 
-.about-section .left img {
+.contact-section .left img {
     display: block;
     width: 95%;
     height: auto;
 }
 
-.about-section .right {
+.contact-section .right {
     flex: 2;
 }
 
-.about-description {
-    font-size: 15px;
+.contact-description {
+    font-size: 13px;
     line-height: 1.6;
     color: #e8e8e8f6;
     margin-bottom: 80px;
@@ -337,95 +347,6 @@ main h1 {
     pointer-events: auto;
 }
 
-.modal-close {
-    position: fixed;
-    top: 30px;
-    right: 40px;
-    z-index: 1001;
-    padding: 0;
-    border: none;
-    background: none;
-    color: #fff;
-    font-size: 36px;
-    line-height: 1;
-    cursor: pointer;
-    pointer-events: auto;
-    transition: opacity 0.2s;
-}
-
-.modal-close:hover {
-    opacity: 0.7;
-}
-
-/* Prev / next arrows in the full-size view (only for photo sets) */
-.modal-arrow {
-    display: none;
-    position: fixed;
-    top: 50%;
-    transform: translateY(-50%);
-    z-index: 1001;
-    width: 64px;
-    height: 96px;
-    padding: 0;
-    border: none;
-    background: transparent;
-    color: #ffffff;
-    opacity: 0.75;
-    cursor: pointer;
-    align-items: center;
-    justify-content: center;
-    transition: opacity 0.2s;
-}
-
-.modal.has-nav .modal-arrow {
-    display: flex;
-}
-
-.modal-arrow-prev {
-    left: 20px;
-}
-
-.modal-arrow-next {
-    right: 20px;
-}
-
-.modal-arrow:hover,
-.modal-arrow:focus-visible {
-    opacity: 1;
-    outline: none;
-}
-
-.modal-arrow svg {
-    width: 48px;
-    height: 48px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.5;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.7));
-}
-
-@media (max-width: 800px) {
-    .modal-arrow {
-        width: 44px;
-        height: 72px;
-    }
-
-    .modal-arrow-prev {
-        left: 4px;
-    }
-
-    .modal-arrow-next {
-        right: 4px;
-    }
-
-    .modal-arrow svg {
-        width: 32px;
-        height: 32px;
-    }
-}
-
 /* Tablet */
 @media (max-width: 1200px) {
     .grid-item,
@@ -465,13 +386,13 @@ nav {
     gap: 16px;
 }
 
-    .about-section {
+    .contact-section {
         flex-direction: column;
         margin: 0 auto;
     }
 
-    .about-section .left,
-    .about-section .right {
+    .contact-section .left,
+    .contact-section .right {
         width: 100%;
     }
 
@@ -543,12 +464,6 @@ nav {
     .masonry-three-columns:not(#grid) .grid-item:nth-child(2n),
     .album-item:nth-child(2n) {
         margin-right: 0;
-    }
-
-    .modal-close {
-        top: 20px;
-        right: 20px;
-        font-size: 28px;
     }
 }
 
@@ -637,9 +552,10 @@ margin-bottom: 20px;
 /* MORIBUND - CSS GRID LAYOUT */
 
 #imagesGrid.moribund-grid {
+    --grid-gap: 50px;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 50px;
+    gap: var(--grid-gap);
     width: 100%;
 }
 
@@ -667,7 +583,7 @@ margin-bottom: 20px;
 @media (max-width: 1200px) {
     #imagesGrid.moribund-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 30px;
+        --grid-gap: 30px;
     }
 }
 
@@ -675,7 +591,7 @@ margin-bottom: 20px;
 @media (max-width: 800px) {
     #imagesGrid.moribund-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 20px;
+        --grid-gap: 20px;
     }
 
     #imagesGrid.moribund-grid .opening-item {
@@ -685,7 +601,7 @@ margin-bottom: 20px;
 
 @media (max-width: 500px) {
     #imagesGrid.moribund-grid {
-        gap: 12px;
+        --grid-gap: 12px;
     }
 
     #imagesGrid.moribund-grid .opening-item {
@@ -693,36 +609,13 @@ margin-bottom: 20px;
     }
 }
 
-/* Moribund project introduction */
-
-#imagesGrid.moribund-grid .project-intro {
+/* Moribund title block (title, year, text - styled by .editorial-header etc.):
+   span the whole grid and sit centred above the GIF */
+#imagesGrid.moribund-grid .editorial-header {
     grid-column: 1 / -1;
-    width: 75%;
-    margin: 0 auto 20px;
-    color: #e8e8e8;
-    font-family: 'Montserrat', sans-serif;
-    font-size: 15px;
-    font-weight: 400;
-    line-height: 1.7;
-}
-
-#imagesGrid.moribund-grid .project-intro p {
-    margin-bottom: 16px;
-}
-
-@media (max-width: 800px) {
-    #imagesGrid.moribund-grid .project-intro {
-        width: 85%;
-        font-size: 14px;
-    }
-}
-
-@media (max-width: 500px) {
-    #imagesGrid.moribund-grid .project-intro {
-        width: 90%;
-        font-size: 13px;
-        line-height: 1.65;
-    }
+    /* the grid already adds its own gap below, so take that off to end up
+       with the same --intro-space as the other albums */
+    margin-bottom: calc(var(--intro-space) - var(--grid-gap));
 }
 
 /* Moribund carousel */
@@ -864,14 +757,17 @@ margin-bottom: 20px;
 }
 
 .editorial-header {
-    max-width: 520px;
-    margin: 0 auto 140px;
-    text-align: center;
+    /* Space under the intro paragraph, for every album.
+       Change it here (and the phone sizes in the media queries below). */
+    --intro-space: 80px;
+    max-width: 720px;
+    margin: 0 0 var(--intro-space);   /* sits at the left edge of the album, like a paragraph */
+    text-align: left;
 }
 
 .editorial-title {
     font-family: 'Garet Heavy', sans-serif;
-    font-size: 34px;
+    font-size: 24px;        /* same size on every screen */
     font-weight: normal;
     letter-spacing: 3px;
     text-transform: uppercase;
@@ -1021,11 +917,7 @@ margin-bottom: 20px;
 /* Mobile: stack, but keep pictures alternating left and right */
 @media (max-width: 800px) {
     .editorial-header {
-        margin-bottom: 80px;
-    }
-
-    .editorial-title {
-        font-size: 26px;
+        --intro-space: 56px;
     }
 
     .editorial-spread {
@@ -1062,8 +954,8 @@ margin-bottom: 20px;
 }
 
 @media (max-width: 500px) {
-    .editorial-title {
-        font-size: 22px;
+    .editorial-header {
+        --intro-space: 44px;
     }
 
     .editorial-spread {
