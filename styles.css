@@ -42,7 +42,7 @@ header {
 
 /* In an album with its own title, the header name fades from white at the
    top to grey at the bottom, so it draws less attention than the title */
-body.album-with-title .logo a {
+body.album-with-title .logo a span {
     background: linear-gradient(to bottom, #ffffff 0%, #a8a8a8 55%, #5e5e5e 100%);
     -webkit-background-clip: text;
     background-clip: text;

@@ -58,7 +58,7 @@ const CONFIG = {
             image: 1,
             title: 'Between Us',
             details: '2024',
-            text: 'Over six months in the West Nile, Uganda, I photographed the people I encountered and the places I came to know. Between Us developed through these encounters, between moments of play, everyday interactions, and observations of the surrounding landscape.'
+            text: 'Over six months in West Nile, Uganda, I photographed the people I encountered and the places I came to know. Between Us developed through these encounters, between moments of play, everyday interactions, and observations of the surrounding landscape.'
         },
         spreads: [
             { type: 'offset', images: [3, 2] },
