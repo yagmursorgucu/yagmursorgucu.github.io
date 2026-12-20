@@ -33,7 +33,7 @@ const CONFIG = {
         intro: {
             title: 'Passerby',
             details: '2025-2026',
-            text: 'Passerby grew out of a recurring feeling of never quite arriving. Following fleeting moments and places in transition, it reflects a sense of impermanence and uncertainty, with a somewhat indirect, detached way of experiencing the world. The photographs often leave things unresolved, mirroring an experience of moving through the world without ever fully grasping or settling into it.'
+            text: 'Passerby grew out of a recurring feeling of never quite arriving. Following fleeting moments and places in transition, the series reflects a sense of impermanence and of moving through the world at a slight remove.'
         },
         spreads: [
             { type: 'full', images: [1] },
@@ -58,7 +58,7 @@ const CONFIG = {
             image: 1,
             title: 'Between Us',
             details: '2024',
-            text: 'Over six months in the West Nile region of Uganda, I photographed the people I encountered and the places I came to know. Between Us developed through these encounters, moving between moments of play, everyday interactions, and observations of the surrounding landscape.'
+            text: 'Over six months in the West Nile, Uganda, I photographed the people I encountered and the places I came to know. Between Us developed through these encounters, between moments of play, everyday interactions, and observations of the surrounding landscape.'
         },
         spreads: [
             { type: 'offset', images: [3, 2] },
